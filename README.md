@@ -2,6 +2,9 @@
 
 ARC-AGI from scratch: small transformers trained only on ARC puzzles, with no language-model pretraining.
 
+> [!NOTE]
+> **Update (Dec 2026):** Looped mdlARC won **2nd Place ($20K)** in the [ARC Prize 2026 Paper Awards](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards) (solo, out of 708 entries), and was highlighted alongside GPT-6 Astra as an open example of looped latent reasoning ([ARC Prize on X](https://x.com/arcprize/status/2128934884865421515) · [X thread](https://x.com/evilmathkid/status/2128981914451333580)).
+
 [![37% on ARC-AGI-2 without an LLM, matching Opus 4.5 at max thinking. ARC-AGI-2 scores on Kaggle's hidden tasks: looped mdlARC 100M 37.08 (final submission, first try); Opus 4.5 37.64 at 64K thinking tokens, 30.56 at 32K, 7.78 with none; looped mdlARC 76M 35.69 (official leaderboard); my best non-looped model, 1B, 33.89; NVARC, last year's winner, 27.64; next-best LLM-free entry 12.08](docs/arc-agi-2-kaggle.png)](https://mvakde.github.io/blog/looped-mdlarc/)
 
 *ARC-AGI-2 scores on Kaggle's hidden tasks (12 hours on 4×L4 GPUs). The 37.08 run was scored after the leaderboard froze; see note ¹ below. Opus 4.5 scores are from the ARC Prize leaderboard.*
@@ -10,7 +13,7 @@ ARC-AGI from scratch: small transformers trained only on ARC puzzles, with no la
 
 | Version | Date | Result | Code | Post |
 | --- | --- | --- | --- | --- |
-| **v3: Looped mdlARC** | Nov 2026 | 37.08% on ARC-AGI-2 (Kaggle public score¹), no pretrained LLM; 70.25% top-2 on ARC-AGI-1 at 19M parameters (the [ARC Data Squeeze](https://github.com/mvakde/arc-data-squeeze) record) | `main` (tag `v3.1-nov2026`; first release `v3-nov2026`) | [Looped mdlARC](https://mvakde.github.io/blog/looped-mdlarc/) |
+| **v3: Looped mdlARC** | Nov 2026 | 37.08% public / 38.61% private on ARC-AGI-2¹ ([2nd Place Paper Award, $20K](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards)), no pretrained LLM; 70.25% top-2 on ARC-AGI-1 at 19M parameters (the [ARC Data Squeeze](https://github.com/mvakde/arc-data-squeeze) record) | `main` (tag `v3.1-nov2026`; first release `v3-nov2026`) | [Looped mdlARC](https://mvakde.github.io/blog/looped-mdlarc/) |
 | v2 | Mar 2026 | 44% on ARC-AGI-1 for 67 cents, 75M unlooped transformer | tag [`v2-mar2026`](https://github.com/mvakde/mdlARC/tree/v2-mar2026) | [44% on ARC-AGI-1 in 67 cents](https://mvakde.github.io/blog/44-on-arc-1/) |
 | v1 | Dec 2025 | 27.5% on ARC-AGI-1, 28M transformer, ~$2 | tag [`v1-dec2025`](https://github.com/mvakde/mdlARC/tree/v1-dec2025) | [New Pareto Frontier on ARC-AGI](https://mvakde.github.io/blog/new-pareto-frontier-arc-agi/) |
 
@@ -18,13 +21,13 @@ ARC-AGI from scratch: small transformers trained only on ARC puzzles, with no la
 
 *ARC-AGI-1 public eval (top-2) against parameters trained, from the [blog post](https://mvakde.github.io/blog/looped-mdlarc/#fig-params3). HRM and TRM are plotted at their full trained size, including their per-puzzle embeddings. The 19M point is the d384 ×6 model with likelihood ranking; the 81.38% point adds ReARC, scale augmentation and answer filters (see [Main results](#main-results)).*
 
-¹ The Kaggle public score of the final submission (57908007). It was submitted before the deadline but scored after the leaderboard froze, so the official board shows the previous looped model at 35.69% (rank 141).
+¹ The final 100M submission (57908007) scored 37.08% public / 38.61% private. It was submitted before the deadline but finished scoring after the leaderboard froze, so the official board shows the previous 76M looped model at 35.69% public / 36.67% private (rank 141). Both looped models improved on the private set, while every unlooped model scored lower.
 
 ## v3: Looped mdlARC
 
 This repository reproduces
 **[Looped mdlARC: Autoregressive transformer trained from scratch w/o LLMs](https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained)**,
-our ARC Prize 2026 Paper Track entry. Every result in the paper has a spec here. The training data
+which won **2nd Place ($20K)** in the [ARC Prize 2026 Paper Awards](https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards). Every result in the paper has a spec here. The training data
 for the Kaggle model can be downloaded or regenerated from the released generators, and the
 submitted Kaggle notebooks are included unchanged.
 
@@ -45,7 +48,7 @@ Kaggle model trains on the generated task families in [`data_generation/`](data_
 | d256, looped ×6 | 8.4M | 66.25 / 77.25 | | [`arc1_d256x6`](specs/data_squeeze/arc1_d256x6.json) |
 | d144, looped ×6 | 2.0M | 55.63 / 68.00 | | [`arc1_d144x6`](specs/data_squeeze/arc1_d144x6.json) |
 | d96, looped ×6 | 1.05M | 49.00 / 60.62 | | [`arc1_d96x6`](specs/data_squeeze/arc1_d96x6.json) |
-| d1024, looped ×6, Kaggle model (with test-time fine-tuning) | 99.8M | | 37.08 (Kaggle public score¹) | [`specs/paper/kaggle_d1024/`](specs/paper/kaggle_d1024/), [`kaggle_submissions/`](kaggle_submissions/) |
+| d1024, looped ×6, Kaggle model (with test-time fine-tuning) | 99.8M | | 37.08 public / 38.61 private¹ | [`specs/paper/kaggle_d1024/`](specs/paper/kaggle_d1024/), [`kaggle_submissions/`](kaggle_submissions/) |
 
 The two d384 ×6 specs also rank each output's 20 most-voted candidates by likelihood (the ARC Data
 Squeeze record recipe): their `score.json` gives 70.25 on ARC-AGI-1 and 15.14 on ARC-AGI-2, and
@@ -104,7 +107,7 @@ Each paper result has one spec, listed with its scores in [`specs/README.md`](sp
 Specs that only decode a checkpoint (for example likelihood ranking or another loop count) read the
 checkpoint of the training spec they name, from `runs/<that run>/pretrain/tiny.pt`.
 
-### The Kaggle model (37.08 on ARC-AGI-2)
+### The Kaggle model (37.08 public / 38.61 private on ARC-AGI-2)
 
 1. **Data.** Download the training package (182 MB, 161,798 puzzles in 3,826 task families) from
    this repository's Releases page with `python data_generation/fetch.py`, or regenerate it from the
@@ -199,9 +202,10 @@ LICENSE, LICENSES/         MIT-0 for this repository; CC0, ARC-AGI-2 and transdu
 
 ## Links
 
+- Official ARC Prize 2026 announcement (2nd Place Paper Award, $20K): https://arcprize.org/blog/arc-prize-2026-results-analysis#paper-awards
 - Paper (ARC Prize 2026 Paper Track writeup): https://www.kaggle.com/competitions/arc-prize-2026-paper-track/writeups/looped-mdlarc-autoregressive-transformer-trained
 - Blog post: https://mvakde.github.io/blog/looped-mdlarc/
-- Model weights (99.8M, the 37.08% Kaggle model): https://www.kaggle.com/models/mithilavakde/mdlarc-loopv3-private/pyTorch/d1024-e440 and this repository's Releases page (`mdlarc-d1024-e440.pt`)
+- Model weights (99.8M, the 37.08% public / 38.61% private Kaggle model): https://www.kaggle.com/models/mithilavakde/mdlarc-loopv3-private/pyTorch/d1024-e440 and this repository's Releases page (`mdlarc-d1024-e440.pt`)
 - ARC Data Squeeze benchmark: https://github.com/mvakde/arc-data-squeeze
 
 ## Licence
